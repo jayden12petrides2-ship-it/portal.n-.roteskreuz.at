@@ -1,0 +1,27 @@
+body, html { margin: 0; padding: 0; font-family: 'Arial', sans-serif; background: #f0f2f5; height: 100%; }
+.top-red-bar { background: #b30000; color: white; padding: 12px; text-align: center; font-weight: bold; }
+.white-cross { background: white; color: #b30000; padding: 0 6px; border-radius: 2px; margin-right: 8px; }
+#auth-container { display: flex; flex-direction: column; align-items: center; padding-top: 60px; }
+.auth-card { background: white; width: 350px; padding: 30px; border-radius: 8px; border-top: 5px solid #b30000; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+.main-logo-red { color: #b30000; font-size: 45px; font-weight: bold; }
+.input-group label { display: block; font-size: 10px; font-weight: bold; color: #888; text-align: left; margin-bottom: 5px; }
+.input-group input, .input-group textarea { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; margin-bottom: 10px; }
+.btn-login-red { background: #b30000; color: white; border: none; width: 100%; padding: 12px; border-radius: 4px; cursor: pointer; font-weight: bold; }
+.btn-flat-link { background: none; border: none; color: #007d91; text-decoration: underline; cursor: pointer; margin-top: 15px; font-size: 13px; }
+.dashboard-wrapper { display: flex; min-height: 100vh; }
+.sidebar { width: 250px; background: #2c3e50; color: white; position: fixed; height: 100%; display: flex; flex-direction: column; }
+.profile-area { padding: 25px; text-align: center; background: #1e2b37; }
+.avatar-circle { font-size: 30px; background: #4e5e6d; width: 50px; height: 50px; line-height: 50px; border-radius: 50%; margin: 0 auto 10px; }
+.sidebar li { padding: 15px 20px; cursor: pointer; border-bottom: 1px solid #34495e; list-style: none; }
+.logout-item { background: #b30000 !important; font-weight: bold; margin-top: auto; }
+.content { margin-left: 260px; padding: 30px; flex-grow: 1; }
+.card { background: white; padding: 20px; border-radius: 6px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); margin-bottom: 20px; }
+.data-table { width: 100%; border-collapse: collapse; background: white; }
+.data-table th { background: #b30000; color: white; padding: 12px; text-align: left; }
+.data-table td { border-bottom: 1px solid #eee; padding: 10px; }
+.btn-small-red { background: #b30000; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-size: 12px; margin: 2px; }
+.absence-card { border-left: 4px solid #b30000; padding: 10px; background: white; margin-bottom: 10px; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); position: relative; }
+.status-badge { padding: 2px 6px; border-radius: 4px; font-size: 11px; font-weight: bold; color: white; display: inline-block; margin: 5px 0; }
+.status-waiting { background: #f39c12; }
+.status-approved { background: #27ae60; }
+.status-rejected { background: #c0392b; }

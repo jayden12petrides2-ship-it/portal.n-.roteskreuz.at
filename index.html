@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+
+<html lang="de">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <title>RK Portal | Rettungsdienst Alpenrausch</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+
+        /* Erweitertes Protokoll-Design */
+
+        .doku-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+        .doku-section { background: #f9f9f9; border: 1px solid #ddd; padding: 12px; border-radius: 8px; margin-bottom: 15px; }
+
+        .doku-section h3 { margin-top: 0; font-size: 0.85rem; color: #b30000; text-transform: uppercase; border-bottom: 2px solid #b30000; padding-bottom: 3px; margin-bottom: 10px; }
+
+        .input-mini-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+        .input-mini-grid div { display: flex; flex-direction: column; }
+
+        .input-mini-grid label { font-size: 0.7rem; color: #666; font-weight: bold; }
+
+        .checkbox-group { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; font-size: 0.8rem; }
+
+       
+
+        /* Admin-Tools */
+
+        .admin-card { border-left: 5px solid #b30000; padding: 15px; background: #fff; margin-bottom: 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+
+        .btn-sort { background: #eee; border: 1px solid #ccc; cursor: pointer; padding: 4px 8px; border-radius: 4px; }
+
+        .btn-delete { background: #333; color: white; border: none; padding: 6px 10px; cursor: pointer; border-radius: 4px; }
+
+        .tag-online { color: #2ecc71; font-weight: bold; font-size: 0.8rem; }
+
+       
+
+        /* MODAL FÜR ARCHIV-DETAILS */
+
+        .modal { display: none; position: fixed; z-index: 99999; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); overflow-y: auto; }
+
+        .modal-content { background: white; margin: 5% auto; padding: 30px; width: 85%; max-width: 800px; border-radius: 12px; position: relative; color: #333; box-shadow: 0 5px 20px rgba(0,0,0,0.5); }
+
+        .close-btn { position: absolute; top: 15px; right: 20px; font-size: 35px; cursor: pointer; color: #b30000; font-weight: bold; }
+
+        .view-row { border-bottom: 1px solid #eee; padding: 10px 0; display: flex; justify-content: space-between; }
+
+        .view-row b { color: #b30000; min-width: 120px; }
+
+
+
+        .btn-view { background: #b30000; color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-weight: bold; }
+
+        .btn-delete-admin { background: #333; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; }
+
+        .btn-delete-admin:hover { background: #000; }
+
+    </style>
+
+</head>
+
+<body>
+
+    <div id="auth-wrapper">
+
+        <div class="top-red-bar"><span class="white-cross">+</span> Rettungsdienst Alpenrausch</div>
+
+        <div id="auth-container">
+
+            <div class="auth-card">
+
+                <div class="main-logo-red">+</div>
+
+                <h1>Anmeldung</h1>
+
+                <div id="login-box">
+
+                    <div class="input-group"><label>BENUTZERNAME</label><input type="text" id="user-name"></div>
+
+                    <div class="input-group"><label>PASSWORT</label><input type="password" id="user-pass"></div>
+
+                    <button class="btn-login-red" onclick="login()">Anmelden</button>
+
+                    <button class="btn-flat-link" onclick="showRegister()">Zugang beantragen</button>
+
+                </div>
+
+                <div id="register-box" style="display:none;">
+
+                    <h2>Antrag stellen</h2>
+
+                    <div class="input-group"><label>NAME</label><input type="text" id="reg-name"></div>
+
+                    <div class="input-group"><label>PASSWORT</label><input type="password" id="reg-pass"></div>
+
+                    <button class="btn-login-red" onclick="requestAccess()">Absenden</button>
+
+                    <button class="btn-flat-link" onclick="showLogin()">Zurück</button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <div id="main-content" style="display: none;">
+
+        <div class="dashboard-wrapper">
+
+            <nav class="sidebar">
+
+                <div class="profile-area"><div class="avatar-circle">👤</div><p id="side-user-name"></p></div>
+
+                <ul>
+
+                    <li onclick="showPanel('panel-news')">🏠 Home</li>
+
+                    <li onclick="showPanel('panel-announcement')">📢 Ankündigung</li>
+
+                    <li onclick="showPanel('panel-einsatzdoku')">📋 Einsatzdokumentation</li>
+
+                    <li onclick="showPanel('panel-meeting')">🤝 Besprechung</li>
+
+                    <li onclick="showPanel('panel-members')">👥 Mitarbeiter</li>
+
+                    <li onclick="showPanel('panel-schedule')">📅 Dienstplan</li>
+
+                    <li onclick="showPanel('panel-edu')">🎓 Ausbildung</li>
+
+                    <li onclick="showPanel('panel-elearning')">📚 E-Learning</li>
+
+                    <li onclick="showPanel('panel-absence')">✉️ Abmeldung</li>
+
+                    <li id="admin-link" style="display:none; color: #ffeb3b; border-top: 1px dashed #555;" onclick="showPanel('panel-admin')">⚙️ Admin</li>
+
+                    <li onclick="logout()" class="logout-item">🚪 Abmelden</li>
+
+                </ul>
+
+            </nav>
+
+
+
+            <main class="content">
+
+                <section id="panel-news" class="panel"><h2>🏠 Home</h2><div id="news-list"></div></section>
+
+               
+
+                <section id="panel-einsatzdoku" class="panel" style="display:none;">
+
+                    <h2>📋 Einsatzdokumentation</h2>
+
+                    <div class="card">
+
+                        <div class="doku-grid">
+
+                            <div class="left-col">
+
+                                <div class="doku-section">
+
+                                    <h3>EINSATZDATEN</h3>
+
+                                    <select id="inp-art" style="width:100%; margin-bottom:10px;">
+
+                                        <option>Notfalleinsatz</option><option>Krankentransport</option><option>Verlegung</option><option>Ambulanzdienst</option>
+
+                                    </select>
+
+                                    <input type="text" id="inp-pat" placeholder="Name, Vorname des Patienten" style="width:100%;">
+
+                                    <div class="input-mini-grid">
+
+                                        <div><label>GEB.</label><input type="text" id="inp-geb" placeholder="TT.MM.JJ"></div>
+
+                                        <div><label>KASSA</label><input type="text" id="inp-kk"></div>
+
+                                        <div><label>SEX</label><select id="inp-sex"><option>m</option><option>w</option><option>d</option></select></div>
+
+                                    </div>
+
+                                </div>
+
+                                <div class="doku-section">
+
+                                    <h3>ZEITEN</h3>
+
+                                    <div class="input-mini-grid">
+
+                                        <div><label>ALARM</label><input type="time" id="inp-t1"></div>
+
+                                        <div><label>AN PKW</label><input type="time" id="inp-t2"></div>
+
+                                        <div><label>AN KH</label><input type="time" id="inp-t3"></div>
+
+                                        <div><label>FREI</label><input type="time" id="inp-t4"></div>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                            <div class="right-col">
+
+                                <div class="doku-section">
+
+                                    <h3>VITALWERTE</h3>
+
+                                    <div class="input-mini-grid">
+
+                                        <div><label>RR s/d</label><input type="text" id="inp-rr" placeholder="120/80"></div>
+
+                                        <div><label>PULS</label><input type="text" id="inp-puls"></div>
+
+                                        <div><label>SPO2</label><input type="text" id="inp-spo2"></div>
+
+                                        <div><label>BZ</label><input type="text" id="inp-bz"></div>
+
+                                        <div><label>AF</label><input type="text" id="inp-af"></div>
+
+                                        <div><label>GCS</label><input type="text" id="inp-gcs" placeholder="15"></div>
+
+                                    </div>
+
+                                </div>
+
+                                <div class="doku-section">
+
+                                    <h3>MASSNAHMEN</h3>
+
+                                    <div class="checkbox-group" id="check-massnahme">
+
+                                        <label><input type="checkbox" value="O2"> O2-Gabe</label>
+
+                                        <label><input type="checkbox" value="IV"> i.v. Zugang</label>
+
+                                        <label><input type="checkbox" value="EKG"> 12-K-EKG</label>
+
+                                        <label><input type="checkbox" value="AED"> AED/Defi</label>
+
+                                        <label><input type="checkbox" value="VAK"> Vakuummatratze</label>
+
+                                        <label><input type="checkbox" value="MED"> Medikamente</label>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <div class="doku-section">
+
+                            <h3>BERICHT / ANAMNESE</h3>
+
+                            <textarea id="inp-memo" style="width:100%; height:100px;" placeholder="Einsatzverlauf, Befund, Übergabe..."></textarea>
+
+                        </div>
+
+                        <button class="btn-login-red" onclick="window.saveEinsatzdoku()">Protokoll finalisieren & speichern</button>
+
+                    </div>
+
+                    <div class="card" style="margin-top:20px;">
+
+                        <h3>Archiv (Letzte 10 Einsätze)</h3>
+
+                        <table class="data-table">
+
+                            <thead><tr><th>Art</th><th>Patient</th><th>Datum</th><th>Aktion</th></tr></thead>
+
+                            <tbody id="doku-archiv-liste"></tbody>
+
+                        </table>
+
+                    </div>
+
+                </section>
+
+
+
+                <section id="panel-admin" class="panel" style="display:none;">
+
+                    <h2 style="color:#b30000">⚙️ Admin-Konsole</h2>
+
+                    <div class="card">
+
+                        <h3>Mitarbeiter verwalten</h3>
+
+                        <table class="data-table">
+
+                            <thead><tr style="background:#b30000; color:white;"><th>⇅</th><th>DNR</th><th>Name</th><th>X</th></tr></thead>
+
+                            <tbody id="admin-manage-list"></tbody>
+
+                        </table>
+
+                    </div>
+
+                </section>
+
+                </main>
+
+        </div>
+
+    </div>
+
+
+
+    <div id="viewModal" class="modal">
+
+        <div class="modal-content">
+
+            <span class="close-btn" onclick="window.closeModal()">&times;</span>
+
+            <h2 id="view-title" style="color:#b30000; border-bottom:2px solid #b30000; padding-bottom:10px;">Einsatzprotokoll Details</h2>
+
+            <div id="view-body" style="margin-top:20px;"></div>
+
+            <div style="margin-top:30px; display:flex; gap:10px;">
+
+                <button class="btn-login-red" onclick="window.print()">Drucken</button>
+
+                <button id="admin-delete-report-btn" class="btn-delete-admin" style="display:none; background:#333;">Bericht löschen</button>
+
+                <button class="btn-delete-admin" onclick="window.closeModal()">Schließen</button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+
+    <script src="script.js"></script>
+
+
+
+    <script>
+
+        let engineOn = false;
+
+
+
+        // PROTOKOLL SPEICHERN
+
+        window.saveEinsatzdoku = function() {
+
+            const pat = document.getElementById('inp-pat').value;
+
+            if(!pat) { alert("Bitte Patienten-Namen eingeben!"); return; }
+
+
+
+            const data = {
+
+                ersteller: document.getElementById('side-user-name').innerText,
+
+                art: document.getElementById('inp-art').value,
+
+                pat: pat,
+
+                geb: document.getElementById('inp-geb').value || "-",
+
+                kk: document.getElementById('inp-kk').value || "-",
+
+                sex: document.getElementById('inp-sex').value,
+
+                zeiten: {
+
+                    t1: document.getElementById('inp-t1').value,
+
+                    t2: document.getElementById('inp-t2').value,
+
+                    t3: document.getElementById('inp-t3').value,
+
+                    t4: document.getElementById('inp-t4').value
+
+                },
+
+                vital: {
+
+                    rr: document.getElementById('inp-rr').value,
+
+                    puls: document.getElementById('inp-puls').value,
+
+                    spo2: document.getElementById('inp-spo2').value,
+
+                    bz: document.getElementById('inp-bz').value,
+
+                    af: document.getElementById('inp-af').value,
+
+                    gcs: document.getElementById('inp-gcs').value
+
+                },
+
+                massnahmen: Array.from(document.querySelectorAll('#check-massnahme input:checked')).map(c => c.value),
+
+                bericht: document.getElementById('inp-memo').value,
+
+                datum: new Date().toLocaleDateString('de-DE'),
+
+                timestamp: firebase.firestore.FieldValue.serverTimestamp()
+
+            };
+
+
+
+            db.collection("einsatzberichte").add(data).then(() => {
+
+                alert("Protokoll gespeichert!");
+
+                location.reload();
+
+            }).catch(e => alert("Fehler: " + e.message));
+
+        };
+
+
+
+        // ARCHIV LADEN
+
+        window.loadArchiv = function() {
+
+            db.collection("einsatzberichte").orderBy("timestamp", "desc").limit(15).get().then(snap => {
+
+                const list = document.getElementById('doku-archiv-liste');
+
+                if(!list) return;
+
+                list.innerHTML = "";
+
+                snap.forEach(doc => {
+
+                    const d = doc.data();
+
+                    list.innerHTML += `<tr>
+
+                        <td>${d.art}</td>
+
+                        <td>${d.pat}</td>
+
+                        <td>${d.datum}</td>
+
+                        <td><button class="btn-view" onclick="window.viewDetails('${doc.id}')">Öffnen</button></td>
+
+                    </tr>`;
+
+                });
+
+            });
+
+        };
+
+
+
+        // DETAILS ÖFFNEN
+
+        window.viewDetails = function(id) {
+
+            db.collection("einsatzberichte").doc(id).get().then(doc => {
+
+                if(!doc.exists) return;
+
+                const d = doc.data();
+
+                const body = document.getElementById('view-body');
+
+               
+
+                // Admin Lösch-Button Logik
+
+                const delBtn = document.getElementById('admin-delete-report-btn');
+
+                if(document.getElementById('admin-link').style.display !== 'none') {
+
+                    delBtn.style.display = 'block';
+
+                    delBtn.onclick = () => window.deleteReport(id);
+
+                }
+
+
+
+                body.innerHTML = `
+
+                    <div class="view-row"><b>Patient:</b> <span>${d.pat} (geb. ${d.geb})</span></div>
+
+                    <div class="view-row"><b>Einsatz:</b> <span>${d.art}</span></div>
+
+                    <div class="view-row"><b>Vital:</b> <span>RR: ${d.vital.rr}, Puls: ${d.vital.puls}, SpO2: ${d.vital.spo2}</span></div>
+
+                    <div class="view-row"><b>Maßnahmen:</b> <span>${d.massnahmen.join(', ') || 'Keine'}</span></div>
+
+                    <div style="margin-top:15px; border:1px solid #ddd; padding:10px; background:#f9f9f9;"><b>Bericht:</b><br>${d.bericht || 'Kein Bericht'}</div>
+
+                `;
+
+                document.getElementById('viewModal').style.display = 'block';
+
+            });
+
+        };
+
+
+
+        window.deleteReport = function(id) {
+
+            if(confirm("Bericht wirklich löschen?")) {
+
+                db.collection("einsatzberichte").doc(id).delete().then(() => {
+
+                    alert("Gelöscht");
+
+                    window.closeModal();
+
+                    window.loadArchiv();
+
+                });
+
+            }
+
+        };
+
+
+
+        window.adminDeleteUser = function(id) {
+
+            if(confirm("Mitarbeiter löschen?")) {
+
+                db.collection("users").doc(id).delete();
+
+            }
+
+        };
+
+
+
+        window.closeModal = function() { document.getElementById('viewModal').style.display = 'none'; };
+
+
+
+        // START ENGINE
+
+        window.startAppEngine = function() {
+
+            if(engineOn) return;
+
+            db.collection("users").orderBy("sortOrder", "asc").onSnapshot(snap => {
+
+                const adminL = document.getElementById('admin-manage-list');
+
+                if(adminL) {
+
+                    adminL.innerHTML = "";
+
+                    snap.forEach(doc => {
+
+                        const u = doc.data();
+
+                        adminL.innerHTML += `<tr><td>☰</td><td>${u.dnr || '-'}</td><td>${u.name}</td><td><button class="btn-delete" onclick="window.adminDeleteUser('${doc.id}')">🗑️</button></td></tr>`;
+
+                    });
+
+                }
+
+            });
+
+            window.loadArchiv();
+
+            engineOn = true;
+
+        };
+
+
+
+        setInterval(() => {
+
+            if(document.getElementById('main-content').style.display !== 'none' && !engineOn) window.startAppEngine();
+
+        }, 1500);
+
+    </script>
+
+</body>
+
+</html>
